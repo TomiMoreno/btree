@@ -2,6 +2,7 @@ import Head from 'next/head';
 import styles from '../../styles/Arbol.module.css';
 import Arbol from '../../components/Arbol';
 import Tabla from '../../components/Tabla';
+import Editor from '../../components/Editor';
 import { AppContextProvider } from '../../store/arbolContext';
 import { findOne } from '../../utils/db';
 
@@ -18,6 +19,7 @@ export default function Home({ stringifiedTree }) {
                 <title>Árbol binario</title>
               </Head>
               <Arbol />
+              <Editor />
               <Tabla />
             </div>
           </AppContextProvider>

@@ -15,7 +15,7 @@ export const arbolReducer = (state, action) => {
   switch (action.type) {
     case CHANGE_TREE:
       return {
-        ...state,
+        ...action.tree,
       };
     case CHANGE_TRUE:
       return {

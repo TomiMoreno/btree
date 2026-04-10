@@ -1,13 +1,19 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import { MongoClient } from 'mongodb';
+import { createTree, findLatest, findOne } from '../../utils/db';
 
 export default async (req, res) => {
-  const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.alkwu.mongodb.net/btree?retryWrites=true&w=majority`;
-  const client = await MongoClient.connect(uri);
-  const database = await client.db('btree');
-  const trees = await database.collection('trees');
+  if (req.method === 'GET') {
+    const { id } = req.query;
+    const tree = id ? await findOne(id) : await findLatest();
+    res.status(200).json({ tree });
+    return;
+  }
 
-  const query = { };
-  const tree = await trees.findOne(query);
-  res.status(200).json({ tree });
+  if (req.method === 'POST') {
+    const { tree } = req.body;
+    const id = await createTree(tree);
+    res.status(201).json({ id });
+    return;
+  }
+
+  res.status(405).json({ error: 'Método no soportado' });
 };

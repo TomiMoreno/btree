@@ -2,11 +2,12 @@ import Head from 'next/head';
 import styles from '../styles/Arbol.module.css';
 import Arbol from '../components/Arbol';
 import Tabla from '../components/Tabla';
+import Editor from '../components/Editor';
 import { AppContextProvider } from '../store/arbolContext';
-import { findOne } from '../utils/db';
+import { findLatest } from '../utils/db';
 
 export default function Home({ stringifiedTree }) {
-  const arbolInicial = JSON.parse(stringifiedTree);
+  const arbolInicial = stringifiedTree ? JSON.parse(stringifiedTree) : undefined;
   return (
     <AppContextProvider arbolInicial={arbolInicial}>
       <div className={styles.container}>
@@ -14,13 +15,14 @@ export default function Home({ stringifiedTree }) {
           <title>Árbol binario</title>
         </Head>
         <Arbol />
+        <Editor />
         <Tabla />
       </div>
     </AppContextProvider>
   );
 }
-export async function getStaticProps() {
-  const tree = await findOne();
+export async function getServerSideProps() {
+  const tree = await findLatest();
   const stringifiedTree = tree ? JSON.stringify(tree) : tree;
   return {
     props: { stringifiedTree },

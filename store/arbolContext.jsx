@@ -1,7 +1,7 @@
 import React, {
   useContext, createContext, useReducer, useEffect, useState,
 } from 'react';
-import { crearArbol, obtenerRespuesta } from '../utils/binaryTree';
+import { crearArbol, crearArbolVacio, obtenerRespuesta } from '../utils/binaryTree';
 import useWindowSize from '../hooks/useWindowSize';
 import { arbolReducer } from './arbolReducer';
 
@@ -9,7 +9,7 @@ export const AppContext = createContext(null);
 
 // Provider
 export const AppContextProvider = ({ children, arbolInicial }) => {
-  const [arbol, dispatchArbol] = useReducer(arbolReducer, crearArbol(arbolInicial));
+  const [arbol, dispatchArbol] = useReducer(arbolReducer, crearArbol(arbolInicial || crearArbolVacio()));
   const [respuesta, setRespuesta] = useState(obtenerRespuesta(arbol));
   const windowSize = useWindowSize();
   const clipPath = React.useRef(null);
