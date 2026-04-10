@@ -1,4 +1,23 @@
 /* eslint-disable no-param-reassign */
+export function crearArbolVacio() {
+  return {
+    id: 1,
+    tipo: 'condicion',
+    desc: 'Nueva condición',
+    esVerdadero: false,
+    S: {
+      id: 2,
+      tipo: 'accion',
+      desc: 'Acción para verdadero',
+    },
+    N: {
+      id: 3,
+      tipo: 'accion',
+      desc: 'Acción para falso',
+    },
+  };
+}
+
 function asignarPosiciones(segmentos, arbol) {
   const cantidadDeSegmentos = segmentos.length;
   const tamañoSegmento = 1 / (cantidadDeSegmentos - 1);
@@ -24,11 +43,13 @@ function asignarPosiciones(segmentos, arbol) {
 
 // Crea el arbol, añade la propiedad nivelActual a cada condicion
 export function crearArbol(arbol) {
+  if (!arbol) return crearArbol(crearArbolVacio());
   let nivelActual = 1;
   const condicionesAVisitar = [arbol];
   const condiciones = [];
   const acciones = [];
   const segmentos = [];
+  let nextId = 1;
   let nodoActual = condicionesAVisitar.shift();
   arbol.nivelActual = nivelActual;
   while (nodoActual) {
@@ -52,6 +73,8 @@ export function crearArbol(arbol) {
       acciones.push(nodoActual);
       nodoActual.alias = `A${acciones.length}`;
     }
+    if (!nodoActual.id) nodoActual.id = nextId;
+    nextId = Math.max(nextId + 1, nodoActual.id + 1);
     nodoActual = condicionesAVisitar.shift();
   }
   asignarPosiciones(segmentos, arbol);
@@ -63,12 +86,13 @@ export function crearArbol(arbol) {
 export function obtenerRespuesta(arbol) {
   const respuestas = [];
   let nodoActual = arbol;
-  while (nodoActual.tipo === 'condicion') {
+  while (nodoActual && nodoActual.tipo === 'condicion') {
     respuestas.push(nodoActual);
-    if (nodoActual.esVerdadero) nodoActual = nodoActual.S;
-    else nodoActual = nodoActual.N;
+    if (nodoActual.esVerdadero) nodoActual = nodoActual.S || nodoActual;
+    else nodoActual = nodoActual.N || nodoActual;
+    if (respuestas[respuestas.length - 1] === nodoActual) break;
   }
-  respuestas.push(nodoActual);
+  if (nodoActual) respuestas.push(nodoActual);
   return respuestas;
 }
 
@@ -77,14 +101,17 @@ function setEsVerdadero(arbol, verdad) {
   let nodoActual = nodosARecorrer.shift();
   while (nodoActual) {
     nodoActual.esVerdadero = verdad;
-    if (nodoActual.S.tipo === 'condicion') nodosARecorrer.push(nodoActual.S);
-    if (nodoActual.N.tipo === 'condicion') nodosARecorrer.push(nodoActual.N);
+    if (nodoActual.S?.tipo === 'condicion') nodosARecorrer.push(nodoActual.S);
+    if (nodoActual.N?.tipo === 'condicion') nodosARecorrer.push(nodoActual.N);
     nodoActual = nodosARecorrer.shift();
   }
 }
 
 export function iterar(arbol) {
   const { condiciones, acciones } = arbol;
+  if (!condiciones.length || !acciones.length) {
+    return { condiciones: {}, acciones: {} };
+  }
   const filas = { condiciones: {}, acciones: {} };
   let ciclo = condiciones.map((_e, i) => 2 ** i);
   ciclo = ciclo.reverse();
@@ -122,4 +149,20 @@ export function iterar(arbol) {
   }
   setEsVerdadero(arbol, false);
   return filas;
+}
+
+export function serializarArbol(arbol) {
+  const nodosARecorrer = [arbol];
+  while (nodosARecorrer.length > 0) {
+    const nodoActual = nodosARecorrer.shift();
+    delete nodoActual.x;
+    delete nodoActual.y;
+    delete nodoActual.nivelActual;
+    delete nodoActual.alias;
+    delete nodoActual.condiciones;
+    delete nodoActual.acciones;
+    if (nodoActual.S) nodosARecorrer.push(nodoActual.S);
+    if (nodoActual.N) nodosARecorrer.push(nodoActual.N);
+  }
+  return arbol;
 }
